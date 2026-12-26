@@ -466,7 +466,9 @@ def settings_from_args(a: argparse.Namespace, catalog=None) -> tuple[S.LaunchSet
     elif s.api_key:
         s.no_key = False
     if a.set:
-        s.extra = {**s.extra, **S.settings_from_pairs(a.set)}
+        added = S.settings_from_pairs(a.set)
+        s.extra = {**s.extra, **added}
+        s.set_keys = tuple(dict.fromkeys([*s.set_keys, *added]))    # the names --set supplied: the launch checks them against the engine's own flag list (an unknown name is warned and dropped, never fabricated into an engine flag)
     if getattr(a, "vram_reserve_mib", None) is not None:
         s.extra.pop("--vram-reserve-mib", None)
         s.extra["--vram-reserve-mib"] = str(a.vram_reserve_mib)
